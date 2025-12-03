@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Book My Show — Seat Selection</title>
+
+    <style>
+        /* ===== Page layout ===== */
+        body {
+          font-family: Arial, Helvetica, sans-serif;
+          margin: 0;
+          padding: 24px;
+          background: #f6f7fb;
+          color: #222;
+        }
+
+        .container {
+          max-width: 980px;
+          margin: 0 auto;
+          display: grid;
+          grid-template-columns: 1fr 320px;
+          gap: 24px;
+          align-items: start;
+        }
+
+        header {
+          grid-column: 1 / -1;
+          margin-bottom: 8px;
+        }
+
+        h1 {
+          margin: 0 0 8px 0;
+          font-size: 22px;
+        }
+
+        .meta {
+          color: #666;
+          font-size: 14px;
+          margin-bottom: 16px;
+        }
+
+        /* ===== Screen ===== */
+        .screen {
+          background: linear-gradient(180deg, #cfe1ff, #95b8ff);
+          border-radius: 6px;
+          padding: 14px;
+          text-align: center;
+          color: #08306b;
+          font-weight: 600;
+          box-shadow: 0 6px 18px rgba(20,40,80,0.08);
+          margin-bottom: 12px;
+        }
+
+        /* ===== Seat grid ===== */
+        .seating {
+          background: #fff;
+          padding: 16px;
+          border-radius: 8px;
+          box-shadow: 0 6px 18px rgba(20,40,80,0.04);
+        }
+
+        .rows {
+          display: grid;
+          gap: 10px;
+        }
+
+        .row {
+          display: flex;
+          align-items: center;
+          gap: 12px;
+        }
+
+        .row-label {
+          width: 34px;
+          text-align: center;
+          color: #444;
+          font-weight: 600;
+        }
+
+        .seats {
+          display: grid;
+          grid-auto-flow: column;
+          grid-auto-columns: 44px;
+          gap: 8px;
+        }
+
+        .seat {
+          width: 44px;
+          height: 44px;
+          border-radius: 6px;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          cursor: pointer;
+          user-select: none;
+          font-weight: 600;
+          box-shadow: 0 4px 10px rgba(12,20,40,0.04);
+          transition: transform .06s ease, box-shadow .06s ease;
+        }
+
+        .seat:active { transform: translateY(1px); }
+
+        /* Seat states */
+        .seat.available {
+          background: linear-gradient(180deg,#ffffff,#f1f6ff);
+          border: 1px solid #d6e2ff;
+          color: #204d8a;
+        }
+        .seat.selected {
+          background: linear-gradient(180deg,#ffd89b,#ffb74d);
+          border: 1px solid #ffb347;
+          color: #5a2d00;
+        }
+        .seat.booked {
+          background: linear-gradient(180deg,#f3f3f3,#e0e0e0);
+          border: 1px solid #d0d0d0;
+          color: #8b8b8b;
+          cursor: not-allowed;
+          opacity: .9;
+        }
+         /* Container for horizontal images */
+        .movie-container {
+            display: flex;
+            gap: 20px;
+            padding: 20px;
+        }
+
+        /* Movie card */
+        .movie {
+            text-align: center;
+            cursor: pointer;
+        }
+
+        .movie img {
+            width: 150px;
+            height: 220px;
+            border-radius: 12px;
+            transition: 0.3s;
+        }
+        .movie img:hover {
+            transform: scale(1.05);
+        }
+
+        /* Hidden details box */
+        #detailsBox {
+            display: none;
+            margin-top: 25px;
+            padding: 20px;
+            border-radius: 10px;
+            background: #f4f4f4;
+            width: 350px;
+        }
+        /* ===== Sidebar (booking summary) ===== */
+        .summary {
+          background: #fff;
+          padding: 16px;
+          border-radius: 8px;
+          box-shadow: 0 6px 18px rgba(20,40,80,0.04);
+          height: fit-content;
+        }
+
+        .summary h3 {
+          margin: 0 0 8px 0;
+          font-size: 18px;
+        }
+
+        .summary p.small {
+          margin: 6px 0;
+          color: #666;
+          font-size: 13px;
+        }
+
+        .selected-list {
+          list-style: none;
+          padding: 0;
+          margin: 8px 0 12px;
+          max-height: 180px;
+          overflow: auto;
+        }
+
+        .selected-list li {
+          display: flex;
+          justify-content: space-between;
+          padding: 6px 8px;
+          border-radius: 6px;
+          background: #fbfbff;
+          margin-bottom: 6px;
+          font-weight: 600;
+        }
+
+        .total {
+          display: flex;
+          justify-content: space-between;
+          margin-top: 12px;
+          font-size: 18px;
+          font-weight: 700;
+        }
+
+        .btn {
+          display: inline-block;
+          width: 100%;
+          padding: 10px 12px;
+          margin-top: 12px;
+          text-align: center;
+          border-radius: 8px;
+          background: #2463ff;
+          color: white;
+          font-weight: 700;
+          cursor: pointer;
+          border: none;
+          box-shadow: 0 6px 14px rgba(36,99,255,0.18);
+        }
+
+        .btn:disabled {
+          opacity: .6;
+          cursor: not-allowed;
+          box-shadow: none;
+        }
+
+        .seat-box {
+    width: 250px;
+    padding: 18px;
+    border: 1px solid #ccc;
+    border-radius: 10px;
+    margin-top: 20px;
+    background-color: #f8f8f8;
+}
+
+.counter-row {
+    display: flex;
+    align-items: center;
+    margin-bottom: 10px;
+}
+
+#seatCount {
+    width: 60px;
+    text-align: center;
+    font-size: 18px;
+    margin: 0 10px;
+}
+
+.btn {
+    width: 35px;
+    height: 35px;
+    font-size: 20px;
+    cursor: pointer;
+}
+
+.book-btn {
+    padding: 10px 20px;
+    background-color: green;
+    color: white;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    margin-top: 10px;
+}
+
+        /* Responsive */
+        @media (max-width: 860px) {
+          .container { grid-template-columns: 1fr; }
+          .summary { order: 2; }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <header>
+        <h1>Book My Show — Choose Seats</h1>
+        <h2>Select a Movie</h2>
+
+    </header>
+    <div id = "movieContainer" class="movie-container">
+    </div>
+
+    <!-- Hidden details div -->
+    <div id="detailsBox" style="display:none;">
+        <h3 id="movieName"></h3>
+        <<p><strong>Screen :</strong> <span id="screenName"></span></p>
+        <div id = "timeDiv">
+        <p><strong>Show Timings:</strong></p>
+        <p id="showTime"></p>
+        </div>
+        <div class="seat-box">
+
+            <h3>Select Seats</h3>
+
+            <div class="counter-row">
+                <button class="btn" onclick="decreaseSeat()">−</button>
+                <input id="seatCount" type="text" value="0" readonly />
+                <button class="btn" onclick="increaseSeat()">+</button>
+            </div>
+            <p><strong>Price per seat: ₹</strong> <span id="seatPrice">250</span></p>
+            <p><strong>Total Amount: ₹</strong> <span id="totalAmount">0</span></p>
+            <button class="book-btn" onclick="bookNow()">Book</button>
+        </div>
+
+        <button onclick="closeDetails()">Close</button>
+    </div>
+
+</div>
+
+<!-- Load external JavaScript -->
+<script src="static/js/movie.js"></script>
+
+</body>
+</html>
